@@ -30,7 +30,7 @@ public:
     WsSessionHandler& operator=(const WsSessionHandler&) = delete;
 
     // post a task to be executed on the io strand of the session
-    // THIS IS THE ONLY FUNCTION WHICH IS VALID ON ANY THREAD
+    // THIS IS THE ONLY PROVIDED FUNCTION WHICH IS VALID ON ANY THREAD
     // ONLY CALL the other ws* functions from within a posted task
     // posting a task will extend the lifetime of the posting handler until the task is complete
     // thus capturing [this] or members by ref, when posting from a handler, is safe
@@ -42,8 +42,10 @@ protected:
     // intentionally not virtual. Objects are not owned through this, but instead through shared pointers
     ~WsSessionHandler();
 
-    // must retiurn a strong ref that keeps this alive
-    // called once per io op and posted task, on the io strand
+    // must return a strong ref that keeps this alive
+    // THE IMPLEMENTATION MUST BE THREAD SAFE
+    // it's called once per postWsIoTask in the caller execution context
+    // also called once per io op on the io strand
     virtual std::shared_ptr<void> wsKeepAlive() = 0;
 
     // call to attach a WebSocket to this handler
