@@ -70,7 +70,7 @@ void WsSessionHandler::tryCallWsClosed() {
 
 bool WsSessionHandler::wsClose() {
     if (!m_closeStatus.open()) return false; // close pending
-    if (m_closeStatus.close != CloseStatus::none) return false;
+    if (m_closeStatus.close != CloseStatus::none) return false; // ignore multi close
 
     m_autoReceive = false;
 
