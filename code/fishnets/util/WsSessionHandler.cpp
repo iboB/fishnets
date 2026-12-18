@@ -46,7 +46,7 @@ bool WsSessionHandler::wsHasIoOpsInProgress() const {
 }
 
 void WsSessionHandler::postWsIoTask(Task task) {
-    m_executor->post([pl = shared_from_this(), task = std::move(task)]() {
+    m_executor->post([pl = wsKeepAlive(), task = std::move(task)]() {
         task();
     });
 }
@@ -75,7 +75,7 @@ bool WsSessionHandler::wsClose() {
     m_autoReceive = false;
 
     m_closeStatus.close = CloseStatus::active;
-    m_ws->close([this, pl = shared_from_this()](WebSocket::Result<void> res) {
+    m_ws->close([this, pl = wsKeepAlive()](WebSocket::Result<void> res) {
         m_closeStatus.close = CloseStatus::closed;
         if (m_closeStatus.open()) {
             // this is the first close, so we set the reason
@@ -97,7 +97,7 @@ void WsSessionHandler::wsReceive(ByteSpan buf) {
         throw std::runtime_error("wsReceive called twice");
     }
     m_closeStatus.recv = CloseStatus::active;
-    m_ws->recv(buf, [this, buf, pl = shared_from_this()](WebSocket::Result<WebSocket::Packet> res) {
+    m_ws->recv(buf, [this, buf, pl = wsKeepAlive()](WebSocket::Result<WebSocket::Packet> res) {
         if (res) {
             m_closeStatus.recv = CloseStatus::none; // can receive again
 
@@ -134,7 +134,7 @@ void WsSessionHandler::doSend(ConstByteSpan data, bool complete, bool text) {
         throw std::runtime_error("wsSend called twice");
     }
     m_closeStatus.send = CloseStatus::active;
-    m_ws->send({data, complete, text}, [this, pl = shared_from_this()](WebSocket::Result<void> res) {
+    m_ws->send({data, complete, text}, [this, pl = wsKeepAlive()](WebSocket::Result<void> res) {
         if (res) {
             m_closeStatus.send = CloseStatus::none;
             wsCompletedSend();
@@ -172,5 +172,9 @@ void WsSessionHandler::wsClosed(std::string msg) {
 void WsSessionHandler::wsReceivedBinary(std::span<std::byte>, bool) {}
 void WsSessionHandler::wsReceivedText(std::span<char>, bool) {}
 void WsSessionHandler::wsCompletedSend() {}
+
+std::shared_ptr<void> WsKeepAliveSessionHandler::wsKeepAlive() {
+    return shared_from_this();
+}
 
 } // namespace fishnets

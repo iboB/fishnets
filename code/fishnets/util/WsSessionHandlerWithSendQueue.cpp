@@ -42,4 +42,8 @@ void WsSessionHandlerWithSendQueue::sendCurItem() {
     std::visit([&](auto& item) { wsSend(makeView(item)); }, *m_curItem);
 }
 
+std::shared_ptr<void> WsKeepAliveSessionHandlerWithSendQueue::wsKeepAlive() {
+    return shared_from_this();
+}
+
 } // namespace fishnets

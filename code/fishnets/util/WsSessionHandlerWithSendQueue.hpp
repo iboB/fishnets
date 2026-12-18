@@ -34,4 +34,10 @@ private:
     void sendCurItem();
 };
 
+class FISHNETS_API WsKeepAliveSessionHandlerWithSendQueue
+    : public WsSessionHandlerWithSendQueue, public itlib::enable_shared_from {
+protected:
+    std::shared_ptr<void> wsKeepAlive() final override;
+};
+
 } // namespace fishnets

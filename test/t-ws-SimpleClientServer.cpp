@@ -66,7 +66,7 @@ enum class Role {
     Server
 };
 
-class BasicSession : public fishnets::WsConnectionHandler, public fishnets::WsSessionHandler {
+class BasicSession : public fishnets::WsConnectionHandler, public fishnets::WsKeepAliveSessionHandler {
 public:
     BasicSession(Role role, uint32_t id)
         : m_role(role)

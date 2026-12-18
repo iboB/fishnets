@@ -23,7 +23,7 @@
 constexpr uint16_t Accept_Port = 7654;
 constexpr uint16_t Deny_Port = 7655;
 
-class EchoSession final : public fishnets::WsConnectionHandler, public fishnets::WsSessionHandlerWithSendQueue {
+class EchoSession final : public fishnets::WsConnectionHandler, public fishnets::WsKeepAliveSessionHandlerWithSendQueue {
     void onConnected(fishnets::WebSocketPtr ws, std::string_view) override {
         wsAttach(std::move(ws));
         wsSetAutoReceive(true);
@@ -83,7 +83,7 @@ struct EchoServer {
 };
 
 
-class TestSession : public fishnets::WsConnectionHandler, public fishnets::WsSessionHandler {
+class TestSession : public fishnets::WsConnectionHandler, public fishnets::WsKeepAliveSessionHandler {
 public:
     std::deque<std::string> m_queue;
     const int m_expectedStatus = 0;

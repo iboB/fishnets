@@ -21,7 +21,7 @@ struct EndpointInfo;
 
 // utility class for handling a WebSocket session
 // wraps a WebSocket object and provides a callback interface for handling the session
-class FISHNETS_API WsSessionHandler : public itlib::enable_shared_from {
+class FISHNETS_API WsSessionHandler {
 public:
     WsSessionHandler();
     explicit WsSessionHandler(WebSocketPtr ws);
@@ -41,6 +41,10 @@ public:
 protected:
     // intentionally not virtual. Objects are not owned through this, but instead through shared pointers
     ~WsSessionHandler();
+
+    // must retiurn a strong ref that keeps this alive
+    // called once per io op and posted task, on the io strand
+    virtual std::shared_ptr<void> wsKeepAlive() = 0;
 
     // call to attach a WebSocket to this handler
     // should only be called once (though it it technically possible to detach and reattach)
@@ -136,6 +140,11 @@ private:
 
     void doSend(ConstByteSpan data, bool complete, bool text);
     void tryCallWsClosed();
+};
+
+class FISHNETS_API WsKeepAliveSessionHandler : public WsSessionHandler, public itlib::enable_shared_from {
+protected:
+    std::shared_ptr<void> wsKeepAlive() final override;
 };
 
 } // namespace fishnets

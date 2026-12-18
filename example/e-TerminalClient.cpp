@@ -14,7 +14,7 @@
 #include <cassert>
 
 
-class Session final : public fishnets::WsConnectionHandler, public fishnets::WsSessionHandler {
+class Session final : public fishnets::WsConnectionHandler, public fishnets::WsKeepAliveSessionHandler {
 public:
     std::atomic_bool active = true;
 

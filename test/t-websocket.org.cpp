@@ -30,7 +30,7 @@ const std::vector<Packet> Test_Packets = {
 };
 
 
-class EchoSession final : public fishnets::WsConnectionHandler, public fishnets::WsSessionHandler {
+class EchoSession final : public fishnets::WsConnectionHandler, public fishnets::WsKeepAliveSessionHandler {
 public:
     std::optional<std::deque<Packet>> packets;
 

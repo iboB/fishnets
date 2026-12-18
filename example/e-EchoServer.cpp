@@ -12,7 +12,7 @@
 #include <iostream>
 #include <thread>
 
-class EchoServerSession final : public fishnets::WsConnectionHandler, public fishnets::WsSessionHandler {
+class EchoServerSession final : public fishnets::WsConnectionHandler, public fishnets::WsKeepAliveSessionHandler {
     void onConnected(fishnets::WebSocketPtr ws, std::string_view target) override {
         wsAttach(std::move(ws));
         auto ep = wsGetEndpointInfo();

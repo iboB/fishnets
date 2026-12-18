@@ -11,7 +11,7 @@
 #include <iostream>
 
 // session which sends a single frame, receives a single frame and then closes the connection
-class OneshotSession final : public fishnets::WsConnectionHandler, public fishnets::WsSessionHandler {
+class OneshotSession final : public fishnets::WsConnectionHandler, public fishnets::WsKeepAliveSessionHandler {
     void onConnected(fishnets::WebSocketPtr ws, std::string_view target) override {
         wsAttach(std::move(ws));
         auto ep = wsGetEndpointInfo();
